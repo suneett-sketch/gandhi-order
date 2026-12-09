@@ -133,3 +133,44 @@ $('#histList').innerHTML=r.orders.length?r.orders.map(o=>`<div class="hist"><spa
 }
 try{const p=localStorage.getItem('g_phone');if(p){const cc=['66','84'].find(c=>p.startsWith(c))||'';$('#cc').value=cc;$('#phone').value=cc?p.slice(cc.length):p}}catch(_){}
 applyLang();
+/* v1.1 – quantity helper: when an amount can't be split (order-in under the minimum), offer the valid choices */
+T.en.fixNone='This amount can\'t be split: order-in needs at least {min} m. Choose one:';T.en.fixShop='Take {m} m (all we have now)';T.en.fixIn='Order-in {m} m';T.en.fixBoth='Take {a} m now + order-in {b} m ({t} m total)';
+T.th.fixNone='จำนวนนี้แบ่งไม่ได้: สั่งเข้าขั้นต่ำ {min} ม. เลือกได้ดังนี้:';T.th.fixShop='รับ {m} ม. (ทั้งหมดที่มีตอนนี้)';T.th.fixIn='สั่งเข้า {m} ม.';T.th.fixBoth='รับ {a} ม. ตอนนี้ + สั่งเข้า {b} ม. (รวม {t} ม.)';
+T.vi.fixNone='Không thể chia số lượng này: đặt về tối thiểu {min} m. Hãy chọn:';T.vi.fixShop='Lấy {m} m (toàn bộ hàng có sẵn)';T.vi.fixIn='Đặt về {m} m';T.vi.fixBoth='Lấy {a} m ngay + đặt về {b} m (tổng {t} m)';
+openColour=function(code){
+const p=product(), c=p.colours.find(x=>x.code===code); const cur=S.cart[code]; const MIN=p.minSupplierM;
+const q0=cur?cur.shopM+cur.inM:'';
+$('#sheetBox').innerHTML=`<div style="position:relative"><button class="close" id="xClose">×</button><div class="zoom" id="zoom"><img src="${esc(c.img)}" alt="" draggable="false"><span class="hint">${esc(t('zoom'))}</span></div></div><div class="in-pad"><div class="big">${esc(c.name)}</div><div class="muted">${esc(c.code)} · ${esc(fmt(c.price))} THB${esc(t('perM'))}</div><div style="margin-top:6px">${c.shopQty>0?`<span class="pill shop">${esc(t('inShop',{m:fmt(c.shopQty)}))}</span> `:`<span class="pill in">${esc(t('noShop'))}</span> `}</div>${c.canOrderIn?`<div class="note">${esc(t('orderInNote',{min:MIN,d:p.leadDays}))}</div>`:''}<label>${esc(t('howMuch'))}</label><input id="qty" type="number" inputmode="decimal" min="0.5" step="0.5" value="${q0}"><div id="split"></div><div id="qErr" class="note warn hidden"></div><div style="display:grid;gap:8px;margin-top:12px"><button class="btn gold" id="addBtn">${esc(cur?t('update'):t('add'))}</button>${cur?`<button class="btn ghost" id="rmBtn">${esc(t('remove'))}</button>`:''}</div></div>`;
+$('#sheet').classList.add('open');
+let mode=cur&&cur.shopM===0&&cur.inM>0&&c.shopQty>0?'all':null;
+const r2=n=>+n.toFixed(2);
+const offer=(q)=>{ // quick-pick buttons when the typed amount has no valid split
+const opts=[];
+if(c.shopQty>0) opts.push(['shop',t('fixShop',{m:fmt(c.shopQty)}),c.shopQty]);
+if(c.canOrderIn&&c.shopQty>0) opts.push(['split',t('fixBoth',{a:fmt(c.shopQty),b:fmt(MIN),t:fmt(r2(c.shopQty+MIN))}),r2(c.shopQty+MIN)]);
+if(c.canOrderIn) opts.push(['all',t('fixIn',{m:fmt(Math.max(MIN,Math.ceil(q)))}),Math.max(MIN,Math.ceil(q))]);
+$('#split').innerHTML=`<div class="note warn">${esc(t('fixNone',{min:MIN}))}</div>`+opts.map(([m,l],i)=>`<button class="choice" data-o="${i}" style="width:100%;text-align:left">${esc(l)}</button>`).join('');
+$('#split').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.o];$('#qty').value=o[2];mode=o[0]==='shop'?null:o[0];calc()});
+};
+const calc=()=>{
+const q=+$('#qty').value||0; const err=$('#qErr'); err.classList.add('hidden'); $('#split').innerHTML=''; $('#addBtn').disabled=false;
+let shopM=0,inM=0;
+if(q<=0){$('#addBtn').disabled=true;return null}
+if(q<=c.shopQty){return {shopM:q,inM:0}}
+if(!c.canOrderIn){err.textContent=t('onlyShop',{m:fmt(c.shopQty)});err.classList.remove('hidden');$('#addBtn').disabled=true;return null}
+const splitOk=c.shopQty>0&&r2(q-c.shopQty)>=MIN, allOk=q>=MIN;
+if(!splitOk&&!allOk){offer(q);$('#addBtn').disabled=true;return null}
+if(!mode||(mode==='split'&&!splitOk)||(mode==='all'&&!allOk)) mode=splitOk?'split':'all';
+if(c.shopQty>0&&splitOk&&allOk){
+$('#split').innerHTML=`<div class="note">${esc(t('splitQ',{m:fmt(c.shopQty)}))}</div><label class="choice ${mode==='split'?'on':''}"><input type="radio" name="sp" value="split" ${mode==='split'?'checked':''}>${esc(t('splitA',{m:fmt(c.shopQty)}))}</label><label class="choice ${mode==='all'?'on':''}"><input type="radio" name="sp" value="all" ${mode==='all'?'checked':''}>${esc(t('splitB',{q:fmt(q)}))}</label>`;
+document.querySelectorAll('[name=sp]').forEach(r=>r.onchange=()=>{mode=r.value;calc()});
+}
+if(mode==='split'){shopM=c.shopQty;inM=r2(q-c.shopQty)}else{inM=q}
+return {shopM,inM};
+};
+$('#qty').oninput=()=>{mode=null;calc()}; calc();
+$('#addBtn').onclick=()=>{const r=calc();if(!r||r.shopM+r.inM<=0)return;S.cart[code]={...r};closeSheet();renderShop();bar()};
+if(cur) $('#rmBtn').onclick=()=>{delete S.cart[code];closeSheet();renderShop();bar()};
+$('#xClose').onclick=closeSheet;
+zoomable($('#zoom'));
+};
