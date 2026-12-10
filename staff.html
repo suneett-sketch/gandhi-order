@@ -73,6 +73,12 @@ textarea{width:100%;margin-top:12px;padding:12px;border:1.5px solid #cfcfcf;bord
 <div class="msg" id="msg"></div>
 </section>
 <section id="vList" class="hidden">
+<details class="card" id="priceBox" style="padding:14px 16px"><summary style="cursor:pointer;font-weight:600"><span class="th">ราคาพิเศษ Liberty ต่อลูกค้า</span> · <span class="en" style="font-weight:500">Special Liberty price per customer</span></summary>
+<div class="sub" style="margin-top:8px"><span class="th">ลูกค้าจะเห็นราคานี้ในแอปสำหรับ Tana Lawn ทุกจำนวน</span><br>The customer sees this price in the app for Tana Lawn, at any quantity. Leave the price empty to remove it.</div>
+<input id="pPhone" type="tel" inputmode="tel" placeholder="เบอร์พร้อมรหัสประเทศ · Phone with country code, e.g. 9715…" style="width:100%;margin-top:10px;padding:12px;border:1.5px solid #cfcfcf;border-radius:14px;font:400 16px Montserrat,Kanit,sans-serif">
+<div style="display:flex;gap:8px;margin-top:8px"><input id="pPrice" type="number" inputmode="numeric" placeholder="THB / m" style="flex:1;min-width:0;padding:12px;border:1.5px solid #cfcfcf;border-radius:14px;font:600 16px Montserrat,sans-serif"><input id="pNote" type="text" placeholder="หมายเหตุ · Note" style="flex:2;min-width:0;padding:12px;border:1.5px solid #cfcfcf;border-radius:14px;font:400 16px Montserrat,Kanit,sans-serif"></div>
+<button class="save" id="pSave"><span class="th">บันทึกราคา</span> · Save price</button>
+<div id="pList" style="margin-top:10px"></div></details>
 <div class="chips" id="chips">
 <button data-f="open" class="on"><span class="th">ต้องทำ</span> · To do</button>
 <button data-f="pre"><span class="th">พรีออเดอร์</span> · Pre-orders</button>
@@ -164,6 +170,10 @@ try{const r=await post({action:'staffUpdate',pin,no:o.no,field:k,value:v}); if(r
 else if(s){ const notes=c.querySelector('textarea').value; s.disabled=true;
 try{const r=await post({action:'staffUpdate',pin,no:o.no,notes}); if(r.ok){o.notes=notes;toast('บันทึกแล้ว','Saved');render()}else{toast('บันทึกไม่ได้','Not saved');s.disabled=false}}catch(_){toast('บันทึกไม่ได้','Not saved');s.disabled=false} }
 };
+function priceList(ps){$('#pList').innerHTML=(ps||[]).map(p=>'<div class="del" style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid #eee;padding-top:8px"><span>+'+esc(String(p.phone).replace(/\D/g,''))+(p.note?' <span class="sub">'+esc(p.note)+'</span>':'')+'</span><b>'+fmt(p.price)+' THB/m</b></div>').join('')}
+async function prices(body){try{const r=await post(Object.assign({action:'staffPrice',pin},body||{}));if(r.ok){priceList(r.prices);return true}toast(r.error==='range'?'ราคาต้องอยู่ระหว่าง 700 ถึง 1,650':'บันทึกไม่ได้',r.error==='range'?'Price must be 700 to 1,650':'Not saved')}catch(_){toast('บันทึกไม่ได้','Not saved')}return false}
+$('#priceBox').addEventListener('toggle',()=>{if($('#priceBox').open)prices()});
+$('#pSave').onclick=async()=>{const phone=$('#pPhone').value.trim();if(phone.replace(/\D/g,'').length<8)return toast('กรุณาใส่เบอร์','Enter the phone number');const b=$('#pSave');b.disabled=true;if(await prices({phone,price:+$('#pPrice').value||0,note:$('#pNote').value})){toast('บันทึกแล้ว','Saved');$('#pPhone').value='';$('#pPrice').value='';$('#pNote').value=''}b.disabled=false};
 if(pin) load(true);
 })();
 </script>
