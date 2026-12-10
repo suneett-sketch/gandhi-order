@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Gandhi · Staff Orders</title>
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&family=Montserrat:wght@400;500;600&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#25282A;--soft:#6b6f72;--tur:#F2B820;--gold:#8A6A0C;--bg:#F2F2F2;--ok:#1f6b3a;--warn:#a4441c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Montserrat,Kanit,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.th{font-family:Kanit,Montserrat,sans-serif;font-weight:400}
+.en{color:var(--soft);font-size:.86em}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+header h1{flex:1;margin:0;font:400 22px 'Playfair Display',serif}
+header h1 em{color:var(--tur)}
+header button{border:1px solid #666;background:transparent;color:#fff;border-radius:999px;padding:8px 14px;font:500 14px Montserrat,Kanit,sans-serif;cursor:pointer}
+main{max-width:640px;margin:0 auto;padding:14px 14px 60px}
+.hidden{display:none!important}
+.pin{background:#fff;border-radius:24px;padding:24px;margin-top:8vh;text-align:center}
+.pin h2{font:400 28px 'Playfair Display',serif;margin:0 0 4px}
+.pin input{width:100%;margin:18px 0 12px;padding:16px;border:1.5px solid #cfcfcf;border-radius:16px;font:600 28px Montserrat,sans-serif;text-align:center;letter-spacing:.3em}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:16px;background:var(--tur);color:var(--ink);font:600 17px Montserrat,Kanit,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.5}
+.msg{margin-top:12px;color:var(--warn);font-size:15px;min-height:1.5em}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}
+.chips button{flex:none;border:1px solid #cfcfcf;background:#fff;border-radius:999px;padding:9px 16px;font:500 15px Montserrat,Kanit,sans-serif;color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.card{background:#fff;border-radius:22px;padding:16px;margin-bottom:14px}
+.card.done{opacity:.62}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.no{font:600 18px Montserrat,sans-serif}
+.date{color:var(--soft);font-size:14px}
+.pill{display:inline-block;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:600;background:#eee;margin:6px 6px 0 0}
+.pill.pre{background:#f6ecd0;color:var(--gold)}.pill.new{background:#fde9d9;color:var(--warn)}.pill.ok{background:#e3f1e7;color:var(--ok)}.pill.x{background:#eee;color:var(--soft);text-decoration:line-through}
+.alert{margin-top:10px;background:#fde9d9;color:var(--warn);border-radius:14px;padding:10px 12px;font-size:15px;font-weight:500}
+.who{margin-top:12px;font-size:17px;font-weight:600}
+.who a{color:var(--gold);font-weight:500;text-decoration:underline}
+.sub{color:var(--soft);font-size:14px}
+.lines{margin:10px 0 0;padding:0;list-style:none;border-top:1px solid #eee}
+.lines li{padding:9px 0;border-bottom:1px solid #eee;font-size:16px}
+.lines b{font-weight:600}
+.tot{display:flex;justify-content:space-between;margin-top:10px;font-size:18px}
+.tot b{font-weight:600}
+.del{margin-top:8px;font-size:15px}
+.ticks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.tick{border:1.5px solid #cfcfcf;background:#fff;border-radius:16px;padding:10px 12px;text-align:left;cursor:pointer;font:500 15px Kanit,Montserrat,sans-serif;color:var(--ink);line-height:1.3}
+.tick small{display:block;font:400 12.5px Montserrat,sans-serif;color:var(--soft)}
+.tick.on{background:#e3f1e7;border-color:var(--ok);color:var(--ok)}
+.tick.on small{color:var(--ok)}
+.tick.on::before{content:'✓ '}
+.tick:disabled{opacity:.5}
+textarea{width:100%;margin-top:12px;padding:12px;border:1.5px solid #cfcfcf;border-radius:14px;font:400 15px Montserrat,Kanit,sans-serif;min-height:52px;resize:vertical}
+.save{margin-top:8px;border:1.5px solid var(--ink);background:#fff;border-radius:999px;padding:9px 16px;font:500 14px Montserrat,Kanit,sans-serif;cursor:pointer}
+.empty{text-align:center;color:var(--soft);padding:40px 0}
+.foot{text-align:center;color:var(--soft);font-size:13px;margin-top:20px}
+.foot a{color:var(--soft)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:10px 16px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header><h1>Gandhi <em>orders</em></h1><button id="refresh" class="hidden"><span class="th">รีเฟรช</span> · Refresh</button><button id="lock" class="hidden"><span class="th">ล็อก</span> · Lock</button></header>
+<main>
+<section id="vPin" class="pin">
+<h2 class="th">สำหรับพนักงาน</h2>
+<div class="en">Staff only</div>
+<input id="pin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" placeholder="••••">
+<button class="btn" id="go"><span class="th">เข้าสู่ระบบ</span> · Open</button>
+<div class="msg" id="msg"></div>
+</section>
+<section id="vList" class="hidden">
+<div class="chips" id="chips">
+<button data-f="open" class="on"><span class="th">ต้องทำ</span> · To do</button>
+<button data-f="pre"><span class="th">พรีออเดอร์</span> · Pre-orders</button>
+<button data-f="more"><span class="th">ต้องสั่งเพิ่ม</span> · Order more</button>
+<button data-f="all"><span class="th">ทั้งหมด</span> · All</button>
+</div>
+<div id="cards"></div>
+<div class="foot" id="foot"></div>
+</section>
+</main>
+<div id="toast"></div>
+<script>
+(function(){
+const API='https://script.google.com/macros/s/AKfycbwGjHT8tQO1aqmMUmDO4vaom6kI_dtWiK8hupgSGCxNXCL5s5hMi0_nDPjWVBSTkJC4pA/exec';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(+n||0).toLocaleString('en-US',{maximumFractionDigits:1});
+const TICKS=[['approved','อนุมัติลูกค้า','Customer approved'],['link','ส่งลิงก์ชำระแล้ว','Payment link sent'],['paid','ชำระเงินแล้ว','Paid'],['supplier','สั่งผ้าเข้าแล้ว','Ordered in'],['dispatched','จัดส่งแล้ว','Dispatched']];
+const ERR={pin:['รหัสไม่ถูกต้อง','Wrong PIN'],locked:['ลองผิดหลายครั้ง กรุณารอ 15 นาที','Too many tries. Please wait 15 minutes.'],nopin:['ยังไม่ได้ตั้งรหัส กรุณาแจ้งคุณสุนีต','The PIN is not set yet. Please tell Suneet.'],net:['เชื่อมต่อไม่ได้ กรุณาลองใหม่','Could not connect. Please try again.']};
+let pin='', orders=[], filter='open';
+try{pin=sessionStorage.getItem('gpin')||''}catch(_){}
+const post=b=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(r=>r.json());
+function toast(th,en){const t=$('#toast');t.innerHTML='<span class="th">'+esc(th)+'</span> · '+esc(en);t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2200)}
+function showErr(k){const e=ERR[k]||ERR.net;$('#msg').innerHTML='<span class="th">'+esc(e[0])+'</span><br><span class="en">'+esc(e[1])+'</span>'}
+const cancelled=o=>/cancel/i.test(o.notes);
+const isPre=o=>String(o.no).indexOf('PRE-')===0;
+const needMore=o=>/ORDER MORE FROM SUPPLIER/i.test(o.delMethod)&&!o.ticks.supplier&&!cancelled(o);
+const isOpen=o=>!o.ticks.dispatched&&!cancelled(o);
+function line(l,pre){
+const p=String(l).split('|').map(s=>s.trim()); if(p.length<4) return esc(l);
+const shop=+p[1]||0, inn=+p[2]||0, bits=[];
+if(pre) bits.push('<span class="th">จอง</span> pre-order <b>'+fmt(inn)+' m</b>');
+else{ if(shop) bits.push('<span class="th">จากร้าน</span> shop <b>'+fmt(shop)+' m</b>'); if(inn) bits.push('<span class="th">สั่งเข้า</span> order-in <b>'+fmt(inn)+' m</b>'); }
+return '<b>'+esc(p[0].replace(/^LIB-/,''))+'</b><br>'+bits.join(' · ')+' <span class="sub">@ '+fmt(p[3])+'</span>';
+}
+function card(o){
+const pre=isPre(o), x=cancelled(o), wa=String(o.handle||o.phone).replace(/\D/g,'');
+const waNum=wa.length>=11?wa:(wa.length===9||wa.length===10?'66'+wa.replace(/^0/,''):wa);
+const pills=[];
+if(x) pills.push('<span class="pill x">Cancelled</span>');
+if(pre) pills.push('<span class="pill pre"><span class="th">พรีออเดอร์</span> · Pre-order</span>');
+if(o.known==='No'&&!o.ticks.approved) pills.push('<span class="pill new"><span class="th">ลูกค้าใหม่ ตรวจสอบก่อน</span> · New customer, check first</span>');
+if(o.ticks.dispatched) pills.push('<span class="pill ok"><span class="th">จัดส่งแล้ว</span> · Dispatched</span>'); else if(o.ticks.paid) pills.push('<span class="pill ok"><span class="th">ชำระแล้ว</span> · Paid</span>');
+const more=/ORDER MORE FROM SUPPLIER:\s*(.*)$/i.exec(o.delMethod||'');
+const hold=o.hold&&!o.ticks.paid&&!x?new Date(o.hold):null;
+return '<div class="card'+(o.ticks.dispatched||x?' done':'')+'" data-no="'+esc(o.no)+'">'
++'<div class="top"><span class="no">'+esc(o.no)+'</span><span class="date">'+esc(new Date(o.created).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'</span></div>'
++'<div>'+pills.join('')+'</div>'
++(more&&!x?'<div class="alert"><span class="th">ล็อตแรกจองเต็มแล้ว ต้องสั่งผ้าเพิ่มจากซัพพลายเออร์</span><br>First lot fully booked. Order more from the supplier: '+esc(more[1])+'</div>':'')
++'<div class="who">'+esc(o.name||'-')+'</div>'
++'<div class="sub">'+esc(o.via||'')+' · <a href="https://wa.me/'+esc(waNum)+'" target="_blank" rel="noopener">'+esc(o.handle||o.phone)+'</a>'+(o.lang?' · '+esc(String(o.lang).toUpperCase()):'')+'</div>'
++'<ul class="lines">'+o.lines.map(l=>'<li>'+line(l,pre)+'</li>').join('')+'</ul>'
++'<div class="tot"><span><span class="th">รวม</span> · Total</span><b>'+fmt(o.total)+' THB</b></div>'
++'<div class="del"><span class="th">จัดส่ง</span> · Delivery: '+esc(pre?(o.delNote||'Pre-order'):(o.delMethod||''))+(!pre&&o.delNote?'<br><span class="sub">'+esc(o.delNote)+'</span>':'')+'</div>'
++(o.payLink==='Yes'&&!o.ticks.link&&!x?'<div class="del"><span class="th">ลูกค้าขอลิงก์ชำระเงิน 2C2P</span> · <span class="en">Wants a 2C2P payment link</span></div>':'')
++(hold?'<div class="del sub"><span class="th">กันผ้าไว้ถึง</span> · Held until '+esc(hold.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+(hold<new Date()?' <b style="color:var(--warn)">(expired)</b>':'')+'</div>':'')
++'<div class="ticks">'+TICKS.map(t=>'<button class="tick'+(o.ticks[t[0]]?' on':'')+'" data-t="'+t[0]+'">'+esc(t[1])+'<small>'+esc(t[2])+'</small></button>').join('')+'</div>'
++'<textarea placeholder="หมายเหตุพนักงาน · Staff notes (type Cancelled to cancel)">'+esc(o.notes)+'</textarea><button class="save"><span class="th">บันทึกหมายเหตุ</span> · Save note</button>'
++'</div>';
+}
+function render(){
+const rows=orders.filter(o=>filter==='all'?true:filter==='pre'?isPre(o)&&!cancelled(o):filter==='more'?needMore(o):isOpen(o));
+$('#cards').innerHTML=rows.length?rows.map(card).join(''):'<div class="empty"><span class="th">ไม่มีรายการ</span><br><span class="en">Nothing here</span></div>';
+document.querySelectorAll('#chips button').forEach(b=>{b.classList.toggle('on',b.dataset.f===filter)});
+const n=orders.filter(needMore).length; const mb=$('#chips [data-f=more]'); mb.innerHTML='<span class="th">ต้องสั่งเพิ่ม</span> · Order more'+(n?' ('+n+')':'');
+}
+async function load(first){
+const b=$('#go'); b.disabled=true; $('#msg').textContent='';
+try{
+const r=await post({action:'staff',pin});
+if(!r.ok){ if(!first||r.error!=='pin'||$('#pin').value) showErr(r.error); pin=''; try{sessionStorage.removeItem('gpin')}catch(_){}; $('#vPin').classList.remove('hidden'); $('#vList').classList.add('hidden'); $('#refresh').classList.add('hidden'); $('#lock').classList.add('hidden'); b.disabled=false; return; }
+orders=r.orders; try{sessionStorage.setItem('gpin',pin)}catch(_){}
+$('#vPin').classList.add('hidden'); $('#vList').classList.remove('hidden'); $('#refresh').classList.remove('hidden'); $('#lock').classList.remove('hidden');
+$('#foot').innerHTML='<span class="th">อัปเดต</span> · Updated '+esc(new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))+(r.sheet?' · <a href="'+esc(r.sheet)+'" target="_blank" rel="noopener">Google Sheet</a>':'');
+render();
+}catch(_){showErr('net')}
+b.disabled=false;
+}
+$('#go').onclick=()=>{pin=$('#pin').value.trim(); if(pin) load(false)};
+$('#pin').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+$('#refresh').onclick=()=>load(false);
+$('#lock').onclick=()=>{pin='';orders=[];try{sessionStorage.removeItem('gpin')}catch(_){};$('#pin').value='';$('#msg').textContent='';$('#vList').classList.add('hidden');$('#vPin').classList.remove('hidden');$('#refresh').classList.add('hidden');$('#lock').classList.add('hidden')};
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(b){filter=b.dataset.f;render()}};
+$('#cards').onclick=async e=>{
+const c=e.target.closest('.card'); if(!c) return; const o=orders.find(x=>String(x.no)===c.dataset.no); if(!o) return;
+const t=e.target.closest('.tick'), s=e.target.closest('.save');
+if(t){ const k=t.dataset.t, v=!o.ticks[k]; t.disabled=true;
+try{const r=await post({action:'staffUpdate',pin,no:o.no,field:k,value:v}); if(r.ok){o.ticks[k]=v;toast('บันทึกแล้ว','Saved');render()}else{toast('บันทึกไม่ได้','Not saved');t.disabled=false}}catch(_){toast('บันทึกไม่ได้','Not saved');t.disabled=false} }
+else if(s){ const notes=c.querySelector('textarea').value; s.disabled=true;
+try{const r=await post({action:'staffUpdate',pin,no:o.no,notes}); if(r.ok){o.notes=notes;toast('บันทึกแล้ว','Saved');render()}else{toast('บันทึกไม่ได้','Not saved');s.disabled=false}}catch(_){toast('บันทึกไม่ได้','Not saved');s.disabled=false} }
+};
+if(pin) load(true);
+})();
+</script>
+</body>
+</html>
