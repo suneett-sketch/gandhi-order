@@ -76,7 +76,7 @@ $('#hBack').onclick=()=>{S.tab='cat';show('vFabrics')};
 const f=[['all',t('all')],['shop',t('inShopF')],['in',t('orderInF')]];
 $('#filters').innerHTML=f.map(([k,l])=>`<button data-f="${k}" class="${S.filter===k?'on':''}">${esc(l)}</button>`).join('');
 const list=p.colours.filter(c=>S.filter==='all'||(S.filter==='shop'?c.shopQty>0:c.canOrderIn));
-$('#grid').innerHTML=list.map(c=>`<div class="sw ${S.cart[c.code]?'in':''}" data-c="${esc(c.code)}" role="button" tabindex="0"><div class="img"><img loading="lazy" decoding="async" src="${esc(String(c.img).replace(/=w\d+$/,'=w500'))}" alt=""></div><div class="meta"><div class="nm">${esc(c.name)}</div><div class="cd">${esc(c.code)} · ${esc(fmt(c.price))} THB</div>${c.shopQty>0?`<span class="pill shop">${esc(t('inShop',{m:fmt(c.shopQty)}))}</span>`:''}${c.canOrderIn?`<span class="pill in">${esc(t('orderIn'))}</span>`:''}</div></div>`).join('');
+$('#grid').innerHTML=list.map(c=>`<div class="sw ${S.cart[c.code]?'in':''}" data-c="${esc(c.code)}" role="button" tabindex="0"><div class="img"><img loading="lazy" decoding="async" src="${esc(String(c.img).replace(/=w\d+$/,'=w500'))}" alt="" onerror="this.remove()"></div><div class="meta"><div class="nm">${esc(c.name)}</div><div class="cd">${esc(c.code)} · ${esc(fmt(c.price))} THB</div>${c.shopQty>0?`<span class="pill shop">${esc(t('inShop',{m:fmt(c.shopQty)}))}</span>`:''}${c.canOrderIn?`<span class="pill in">${esc(t('orderIn'))}</span>`:''}</div></div>`).join('');
 $('#updated').textContent=t('updated',{t:new Date(S.cat.updated).toLocaleString(S.lang==='th'?'th-TH':S.lang==='vi'?'vi-VN':'en-GB',{dateStyle:'medium',timeStyle:'short'})});
 };
 $('#grid').onkeydown=e=>{if(e.key==='Enter'){const el=e.target.closest('.sw');if(el)openColour(el.dataset.c)}};
