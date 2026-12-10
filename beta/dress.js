@@ -1,6 +1,6 @@
 /* Taffeta: second picture for each colour. A dress photo, tinted to the colour of the fabric photo. */
 (function(){
-const REF=[173.9,124.2,56.8,58.3,80.6], N=REF.length;
+const REF=[173.9,124.2,56.8,58.3,80.6], USE=[0,1,4]; /* styles in use: photos 3 and 4 are switched off (Suneet, 10 Dec 2026: outlines not clean enough) */
 const L={
 en:{fab:'Fabric',dress:'On a dress',note:'Styling idea only. The colour here is a digital guide, so please choose your shade from the fabric photo.',next:'Tap for another style'},
 th:{fab:'เนื้อผ้า',dress:'ตัวอย่างชุด',note:'ภาพไอเดียการตัดชุดเท่านั้น สีในภาพเป็นการจำลอง กรุณาเลือกเฉดสีจากรูปเนื้อผ้า',next:'แตะเพื่อดูแบบอื่น'},
@@ -45,7 +45,7 @@ const box=document.querySelector('#sheetBox #zoom'); if(!box) return;
 const c=product().colours.find(x=>x.code===code); if(!c) return;
 tone(c).then(T=>{
 if(!document.body.contains(box)||box.querySelector('.dz')) return;
-let k=hash(code)%N, on=false;
+let ui=hash(code)%USE.length, k=USE[ui], on=false;
 const dz=document.createElement('div');dz.className='dz';dz.innerHTML='<canvas></canvas><span class="dzn"></span>';box.appendChild(dz);
 const tabs=document.createElement('div');tabs.className='dtabs';tabs.innerHTML='<button type="button" data-d="0" class="on"></button><button type="button" data-d="1"></button>';
 const note=document.createElement('div');note.className='dnote';
@@ -60,7 +60,7 @@ let x0=null,y0=0;
 const stop=e=>e.stopPropagation();
 ['pointerdown','pointermove','pointerup','wheel'].forEach(n=>dz.addEventListener(n,stop));
 dz.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY});
-dz.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))set(false);else if(Math.abs(dx)<8&&Math.abs(dy)<8){k=(k+1)%N;draw()}});
+dz.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))set(false);else if(Math.abs(dx)<8&&Math.abs(dy)<8){ui=(ui+1)%USE.length;k=USE[ui];draw()}});
 let bx=null,by=0,two=false;
 box.addEventListener('pointerdown',e=>{if(bx!==null)two=true;else{bx=e.clientX;by=e.clientY;two=false}},true);
 box.addEventListener('pointerup',e=>{if(bx===null)return;const dx=e.clientX-bx,dy=e.clientY-by;bx=null;const im=box.querySelector('img');const z=/scale\((?!1\))/.test(im.style.transform||'');if(!on&&!two&&!z&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))set(true)},true);
