@@ -1,12 +1,12 @@
-/* Liberty SS27 – The Invitation (beta). Pre-order. Reads the Liberty SS27 App Data sheet. English content, as in the Selling Book. */
+/* Liberty SS27 – The Invitation (beta). Pre-order. Data comes from the shop backend (released deliveries only). English content, as in the Selling Book. */
 (function(){
-const SHEET='1nZfIFhToa9aYMubSwHhlpDtjD_ozTH1lNwAvgcQ16nM', G='https://lh3.googleusercontent.com/d/';
+const G='https://lh3.googleusercontent.com/d/';
 const COVER=G+'1TBI4_I9XrWz8OmTFuxny09Udtg_snCE3';
 const CH={'The Masquerade':G+'19uHNYDLsC7HAZSzLe2fZ5NX-jaCd54wD','The Arts Club':G+'1nVLyIT6j92VCpJ-SvFAL0TLgbx5VBIi8','The Garden Party':G+'1ZaOMOhm_KkRzYYawH49s1xl2_SG0-rsV','Silk':G+'1COgGBcmMCCJ6qBeXv9WARSNbWplU7LWq'};
 /* Deliveries open for pre-order. All four are in the sheet; a delivery shows in the app only when it is listed here.
    To release the next ones add e.g. '2027-02':{en:'10 February',th:'10 กุมภาพันธ์',vi:'10 tháng 2'} (also '2027-03', '2027-06'). */
 const RELEASED={'2027-01':{en:'10 January',th:'10 มกราคม',vi:'10 tháng 1'}};
-const MIN=1, STEP=0.5, PROMO_M=8, NEAR=3; /* NEAR: the high-demand line shows once a colour is within this many metres of the first lot being fully booked */
+const MIN=1, STEP=0.5, PROMO_M=8, HOT_M=12; /* the high-demand line shows when the backend marks a colour as nearly booked, or when one order is this big */
 const L={en:{pre:'Pre-order',sec1:'Order now',sec2:'Pre-order',colours:'Colours',ask:'Ask us on WhatsApp',promo:'8 m or more of a colour: {p} THB per metre',per:'per metre',lead:'Main images show the lead colourway. The colours you can pre-order are below.',designs:'{n} designs',all:'All',load:'Could not load Liberty. Please try again.',
 ship:'Expected to be ready to ship from around {d}.',shipNote:'This is our best estimate, not a fixed date. Delivery time then depends on the delivery method and your destination.',cardSub:'SS27 · The Invitation · from around {d}',
 gone:'The first lot is fully booked. Demand for these colours and designs is high, and we are quickly arranging more for you.',review:'Review pre-order',your:'Your pre-order',total:'Total',items:'{n} colours',item1:'1 colour',
@@ -30,7 +30,7 @@ const im=(u,w)=>u&&u!=='null'?u+'=w'+w:'';
 const BACK='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#25282A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3L5 9l6 6"/></svg>';
 const day=b=>{const r=RELEASED[b]||{};return r[S.lang]||r.en||''};
 const first=Object.keys(RELEASED).sort()[0];
-let D=null, ch='all', cur=null, cart={}, taken={}, via='WhatsApp';
+let D=null, ch='all', cur=null, cart={}, via='WhatsApp';
 
 const st=document.createElement('style');
 st.textContent='.lib{position:fixed;inset:0;z-index:35;overflow:auto;background:#F2F2F2 var(--linen) 0 0/400px 400px;padding-bottom:120px}.lib .w{max-width:560px;margin:0 auto}.lhero{position:relative;height:240px}.lhero img{display:block;width:100%;height:100%;object-fit:cover}.lhero .round{position:absolute;top:14px;left:16px}.lib .intro{padding:16px 20px 0}.lib .intro h1{font-size:34px;margin-top:4px}.ldes{display:grid;gap:14px;padding:12px 16px 0}.ld{display:block;width:100%;padding:0;border:0;text-align:left;background:#fff;border-radius:24px;overflow:hidden;cursor:pointer}.ld img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#e5e5e5}.ld .b{display:block;padding:14px 18px 16px}.ld .n{display:block;font-size:26px}.ld .m{display:block;font-size:15px;color:var(--soft);margin:4px 0 8px}.lgal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 16px}.lgal img{flex:none;width:86%;aspect-ratio:4/5;object-fit:cover;border-radius:24px;scroll-snap-align:center;background:#e5e5e5}.lgal img:only-child{width:100%}.lbody{padding:16px 20px 0}.lbody h1{font-size:36px}.lbody p{margin:12px 0 0;color:var(--body)}.lprice{margin-top:14px;font-size:17px}.lprice b{font-weight:600}.lsw{background:#fff;border-radius:20px;padding:8px;margin-top:10px}.lsw img{display:block;width:100%;aspect-ratio:772/282;object-fit:cover;border-radius:14px;background:#e5e5e5}.lsw .nm{padding:8px 6px 2px;font-size:16px;font-weight:600}.lsw .nm span{font-weight:400;color:var(--soft)}.lsw .rm{padding:2px 6px 6px;font-size:13px;line-height:1.45;color:var(--soft)}.lsw .qrow{margin:4px 6px 6px}.lsw .er{padding:0 6px 6px;font-size:13px;color:#a4441c}.lship{margin-top:12px;font-size:16px}.lsmall{margin-top:4px;font-size:12px;line-height:1.45;color:var(--soft)}.lbar{position:fixed;left:0;right:0;bottom:0;z-index:36;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(242,242,242,.96);border-top:1px solid #dcdcdc}.lbar .in{max-width:528px;margin:0 auto;display:flex;align-items:center;gap:12px}.lbar .sum{flex:1;font-size:14px;line-height:1.35}.lbar .btn{width:auto;padding:14px 20px}.lline{display:flex;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:10px;margin-top:10px}.lline img{width:84px;height:56px;object-fit:cover;border-radius:10px;background:#e5e5e5}.lline .tx{flex:1;font-size:15px;line-height:1.4}.lline button{border:0;background:transparent;color:var(--soft);font:500 14px Montserrat,Kanit,sans-serif;text-decoration:underline;cursor:pointer}.lib .panel2{background:#fff;border-radius:20px;padding:16px;margin-top:14px}.lib .panel2 label{display:block;margin-top:10px}.lsec{margin:22px 4px 10px}';
@@ -45,28 +45,18 @@ function labels(){sec1.textContent=l('sec1');sec2.textContent=l('sec2');card.que
 labels();
 const box=document.createElement('div');box.className='lib hidden';box.id='lib';box.lang='en';document.body.appendChild(box);
 
-function stock(cb){
-fetch(API+'?action=libstock').then(r=>r.json()).then(j=>{if(j&&j.ok)taken=j.taken||{};cb&&cb()}).catch(()=>cb&&cb());
-}
 function load(cb){
 if(D) return cb();
-window.__lib=d=>{
-if(!d.table){box.innerHTML=`<p class="muted" style="padding:40px 20px">${esc(l('load'))}</p>`;return}
+const fail=()=>{box.innerHTML=`<div style="padding:16px"><button class="round" id="lBack" style="background:#fff">${BACK}</button><p class="muted" style="padding:24px 4px">${esc(l('load'))}</p></div>`;box.querySelector('#lBack').onclick=close};
+fetch(API+'?action=libcatalog').then(r=>r.json()).then(j=>{
+if(!j||!j.ok) return fail();
 const by={};D=[];
-d.table.rows.forEach(r=>{const c=r.c.map(x=>x&&x.v!=null?String(x.f||x.v):'');
-const bm=/Date\((\d+),(\d+)/.exec(String((r.c[0]||{}).v||''));const batch=bm?bm[1]+'-'+String(+bm[2]+1).padStart(2,'0'):'';
-if(!RELEASED[batch]) return;
-const o={batch,quality:c[1],chapter:c[2],no:c[3],col:c[4],full:c[5],name:c[6],tech:c[7],price:+c[8].replace(/,/g,'')||0,promo:+c[9].replace(/,/g,'')||0,metres:+c[10].replace(/,/g,'')||0,story:c[11],sw:c[12],print:c[13],life:c[14],scale:c[15]};
+j.rows.forEach(o=>{if(!RELEASED[o.batch]) return;
 if(!by[o.no]){by[o.no]={...o,cols:[]};D.push(by[o.no])}
-by[o.no].cols.push({col:o.col,full:o.full,sw:o.sw,metres:o.metres,batch});});
-stock(cb);};
-const s=document.createElement('script');
-s.src='https://docs.google.com/spreadsheets/d/'+SHEET+'/gviz/tq?tqx=out:json;responseHandler:__lib&headers=1&tq='+encodeURIComponent('select A,C,D,E,F,G,H,I,J,K,N,O,U,V,W,X');
-s.onerror=()=>{box.innerHTML=`<div style="padding:16px"><button class="round" id="lBack" style="background:#fff">${BACK}</button><p class="muted" style="padding:24px 4px">${esc(l('load'))}</p></div>`;box.querySelector('#lBack').onclick=close};
-document.head.appendChild(s);
+by[o.no].cols.push({col:o.col,full:o.full,sw:o.sw,hot:!!o.hot,batch:o.batch});});
+cb();}).catch(fail);
 }
 const find=full=>{for(const d of D){const c=d.cols.find(x=>x.full===full);if(c)return{d,c}}return null};
-const left=c=>Math.max(0,Math.round((c.metres-(taken[c.full]||0))*10)/10);
 const unit=(d,m)=>d.promo&&m>=PROMO_M?d.promo:d.price;
 const lines=()=>Object.entries(cart).map(([full,m])=>{const f=find(full);return f?{...f,m,price:unit(f.d,m)}:null}).filter(Boolean);
 const sum=()=>lines().reduce((a,x)=>a+x.m*x.price,0);
@@ -90,12 +80,12 @@ function design(no){
 const d=D.find(x=>x.no===no);if(!d)return;cur=no;
 const pics=[im(d.print,1200),im(d.life,1200),im(d.scale,1200)].filter(Boolean);
 const msg=`Liberty SS27 ${d.name} (${d.no}), colours ${d.cols.map(c=>c.full).join(', ')}`;
-box.innerHTML=`<div class="w"><div style="padding:14px 16px"><button class="round" id="lBack" aria-label="Back" style="background:#fff">${BACK}</button></div><div class="lgal">${pics.map(p=>`<img src="${esc(p)}" alt="">`).join('')}</div><div class="lbody"><span class="pill in">${esc(l('pre'))}</span><h1 class="pf" style="margin-top:6px">${esc(d.name)}</h1><div class="muted" style="margin-top:6px">${esc(d.quality)} · ${esc(d.chapter)} · ${esc(d.no)}</div>${priceHtml(d)}${shipHtml(d.batch)}<p>${esc(d.story)}</p><div class="lbl" style="margin-top:22px">${esc(l('colours'))}</div><div class="muted" style="margin-top:4px">${esc(l('lead'))}</div>${d.cols.map(c=>{const r=left(c);return `<div class="lsw" data-full="${esc(c.full)}"><img loading="lazy" src="${esc(im(c.sw,900))}" alt=""><div class="nm">${esc(c.col)} <span>· ${esc(c.full)}</span></div><div class="rm${r-(cart[c.full]||0)>NEAR?' hidden':''}">${esc(l('gone'))}</div>${d.price?`<div class="qrow"><button type="button" data-d="-1" aria-label="Less">−</button><input type="number" inputmode="decimal" min="0" step="${STEP}" value="${cart[c.full]||''}" placeholder="0"><button type="button" data-d="1" aria-label="More">+</button></div><div class="er hidden"></div>`:''}</div>`}).join('')}<a class="btn ghost" style="margin-top:18px" target="_blank" rel="noopener" href="https://wa.me/${SHOP_WA}?text=${encodeURIComponent(msg)}">${esc(l('ask'))}</a></div></div>`;
+box.innerHTML=`<div class="w"><div style="padding:14px 16px"><button class="round" id="lBack" aria-label="Back" style="background:#fff">${BACK}</button></div><div class="lgal">${pics.map(p=>`<img src="${esc(p)}" alt="">`).join('')}</div><div class="lbody"><span class="pill in">${esc(l('pre'))}</span><h1 class="pf" style="margin-top:6px">${esc(d.name)}</h1><div class="muted" style="margin-top:6px">${esc(d.quality)} · ${esc(d.chapter)} · ${esc(d.no)}</div>${priceHtml(d)}${shipHtml(d.batch)}<p>${esc(d.story)}</p><div class="lbl" style="margin-top:22px">${esc(l('colours'))}</div><div class="muted" style="margin-top:4px">${esc(l('lead'))}</div>${d.cols.map(c=>{return `<div class="lsw" data-full="${esc(c.full)}"><img loading="lazy" src="${esc(im(c.sw,900))}" alt=""><div class="nm">${esc(c.col)} <span>· ${esc(c.full)}</span></div><div class="rm${c.hot||(cart[c.full]||0)>=HOT_M?'':' hidden'}">${esc(l('gone'))}</div>${d.price?`<div class="qrow"><button type="button" data-d="-1" aria-label="Less">−</button><input type="number" inputmode="decimal" min="0" step="${STEP}" value="${cart[c.full]||''}" placeholder="0"><button type="button" data-d="1" aria-label="More">+</button></div><div class="er hidden"></div>`:''}</div>`}).join('')}<a class="btn ghost" style="margin-top:18px" target="_blank" rel="noopener" href="https://wa.me/${SHOP_WA}?text=${encodeURIComponent(msg)}">${esc(l('ask'))}</a></div></div>`;
 box.querySelector('#lBack').onclick=()=>{list()};
 box.querySelectorAll('.lsw').forEach(el=>{
 const inp=el.querySelector('input');if(!inp)return;const f=find(el.dataset.full),er=el.querySelector('.er'),rm=el.querySelector('.rm');
-const put=()=>{let m=Math.round((+inp.value||0)/STEP)*STEP;const r=left(f.c);er.classList.add('hidden');er.style.color='';
-rm.classList.toggle('hidden',r-m>NEAR);
+const put=()=>{let m=Math.round((+inp.value||0)/STEP)*STEP;er.classList.add('hidden');er.style.color='';
+rm.classList.toggle('hidden',!(f.c.hot||m>=HOT_M));
 if(m>0&&m<MIN){er.textContent=l('min',{m:MIN});er.classList.remove('hidden');delete cart[f.c.full]}
 else if(m>0)cart[f.c.full]=m;else delete cart[f.c.full];
 bar()};
@@ -121,17 +111,16 @@ if(!box.querySelector('#lConsent').checked) return toast(t('needConsent'));
 const btn=box.querySelector('#lPlace');btn.disabled=true;
 const name=box.querySelector('#lName').value.trim();
 const body={action:'preorder',collection:'Liberty SS27',phone:S.phone,name,contactVia:via,lang:S.lang,lines:lines().map(x=>({code:x.c.full,m:x.m})),consent:true};
-try{const r=await api(body);done(r.orderNo,waText(r.orderNo),false);stock()}
+try{const r=await api(body);done(r.orderNo,waText(r.orderNo),false);D=null}
 catch(e){
-if(e&&e.error==='stock'){taken=e.taken||taken;Object.keys(cart).forEach(k=>{const f=find(k);if(f&&cart[k]>left(f.c)){const r=left(f.c);if(r>=MIN)cart[k]=r;else delete cart[k]}});toast(l('only',{m:fmt(e.left||0)}));checkout()}
-else if(e&&e.error&&e.error!=='unknown action'){toast(t('err'));btn.disabled=false}
+if(e&&e.error&&e.error!=='unknown action'){toast(t('err'));btn.disabled=false}
 else done('',waText(''),true);
 }
 }
 function done(no,text,needWa){
 cart={};
 box.innerHTML=`<div class="w"><div class="lbody" style="padding-top:60px;text-align:center"><h1 class="pf">${esc(l(needWa?'almost':'thanks'))}</h1>${no?`<div class="lprice"><b>${esc(no)}</b></div>`:''}<p>${esc(needWa?l('doneWa'):l('done',{via}))}</p>${shipHtml(first)}<a class="btn gold" style="margin-top:20px" target="_blank" rel="noopener" href="https://wa.me/${SHOP_WA}?text=${encodeURIComponent(text)}">${esc(l('sendWa'))}</a><button class="btn ghost" id="lAgain" style="margin-top:10px">${esc(l('back'))}</button></div></div>`;
-box.scrollTo(0,0);box.querySelector('#lAgain').onclick=()=>list();
+box.scrollTo(0,0);box.querySelector('#lAgain').onclick=()=>{box.innerHTML='<div class="spinner"></div>';load(list)};
 }
 function open(){box.classList.remove('hidden');document.body.style.overflow='hidden';box.innerHTML='<div class="spinner"></div>';load(list)}
 function close(){box.classList.add('hidden');document.body.style.overflow=''}
