@@ -93,7 +93,7 @@ const fmt=n=>(+n||0).toLocaleString('en-US',{maximumFractionDigits:1});
 const TICKS=[['approved','อนุมัติลูกค้า','Customer approved'],['link','ส่งลิงก์ชำระแล้ว','Payment link sent'],['paid','ชำระเงินแล้ว','Paid'],['supplier','สั่งผ้าเข้าแล้ว','Ordered in'],['dispatched','จัดส่งแล้ว','Dispatched']];
 const ERR={pin:['รหัสไม่ถูกต้อง','Wrong PIN'],locked:['ลองผิดหลายครั้ง กรุณารอ 15 นาที','Too many tries. Please wait 15 minutes.'],nopin:['ยังไม่ได้ตั้งรหัส กรุณาแจ้งคุณสุนีต','The PIN is not set yet. Please tell Suneet.'],net:['เชื่อมต่อไม่ได้ กรุณาลองใหม่','Could not connect. Please try again.']};
 let pin='', orders=[], filter='open';
-try{pin=sessionStorage.getItem('gpin')||''}catch(_){}
+try{pin=localStorage.getItem('gpin')||''}catch(_){}
 const post=b=>fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(r=>r.json());
 function toast(th,en){const t=$('#toast');t.innerHTML='<span class="th">'+esc(th)+'</span> · '+esc(en);t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2200)}
 function showErr(k){const e=ERR[k]||ERR.net;$('#msg').innerHTML='<span class="th">'+esc(e[0])+'</span><br><span class="en">'+esc(e[1])+'</span>'}
@@ -143,8 +143,8 @@ async function load(first){
 const b=$('#go'); b.disabled=true; $('#msg').textContent='';
 try{
 const r=await post({action:'staff',pin});
-if(!r.ok){ if(!first||r.error!=='pin'||$('#pin').value) showErr(r.error); pin=''; try{sessionStorage.removeItem('gpin')}catch(_){}; $('#vPin').classList.remove('hidden'); $('#vList').classList.add('hidden'); $('#refresh').classList.add('hidden'); $('#lock').classList.add('hidden'); b.disabled=false; return; }
-orders=r.orders; try{sessionStorage.setItem('gpin',pin)}catch(_){}
+if(!r.ok){ if(!first||r.error!=='pin'||$('#pin').value) showErr(r.error); pin=''; try{localStorage.removeItem('gpin')}catch(_){}; $('#vPin').classList.remove('hidden'); $('#vList').classList.add('hidden'); $('#refresh').classList.add('hidden'); $('#lock').classList.add('hidden'); b.disabled=false; return; }
+orders=r.orders; try{localStorage.setItem('gpin',pin)}catch(_){}
 $('#vPin').classList.add('hidden'); $('#vList').classList.remove('hidden'); $('#refresh').classList.remove('hidden'); $('#lock').classList.remove('hidden');
 $('#foot').innerHTML='<span class="th">อัปเดต</span> · Updated '+esc(new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))+(r.sheet?' · <a href="'+esc(r.sheet)+'" target="_blank" rel="noopener">Google Sheet</a>':'');
 render();
@@ -154,7 +154,7 @@ b.disabled=false;
 $('#go').onclick=()=>{pin=$('#pin').value.trim(); if(pin) load(false)};
 $('#pin').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
 $('#refresh').onclick=()=>load(false);
-$('#lock').onclick=()=>{pin='';orders=[];try{sessionStorage.removeItem('gpin')}catch(_){};$('#pin').value='';$('#msg').textContent='';$('#vList').classList.add('hidden');$('#vPin').classList.remove('hidden');$('#refresh').classList.add('hidden');$('#lock').classList.add('hidden')};
+$('#lock').onclick=()=>{pin='';orders=[];try{localStorage.removeItem('gpin')}catch(_){};$('#pin').value='';$('#msg').textContent='';$('#vList').classList.add('hidden');$('#vPin').classList.remove('hidden');$('#refresh').classList.add('hidden');$('#lock').classList.add('hidden')};
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(b){filter=b.dataset.f;render()}};
 $('#cards').onclick=async e=>{
 const c=e.target.closest('.card'); if(!c) return; const o=orders.find(x=>String(x.no)===c.dataset.no); if(!o) return;
