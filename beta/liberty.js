@@ -6,7 +6,7 @@ const CH={'The Masquerade':G+'19uHNYDLsC7HAZSzLe2fZ5NX-jaCd54wD','The Arts Club'
 /* Deliveries open for pre-order. All four are in the sheet; a delivery shows in the app only when it is listed here.
    To release the next ones add e.g. '2027-02':{en:'10 February',th:'10 กุมภาพันธ์',vi:'10 tháng 2'} (also '2027-03', '2027-06'). */
 const RELEASED={'2027-01':{en:'10 January',th:'10 มกราคม',vi:'10 tháng 1'}};
-const MIN=0.5, STEP=0.5, PROMO_M=8, NEAR=3; /* NEAR: the high-demand line shows once a colour is within this many metres of the first lot being fully booked */
+const MIN=1, STEP=0.5, PROMO_M=8, NEAR=3; /* NEAR: the high-demand line shows once a colour is within this many metres of the first lot being fully booked */
 const L={en:{pre:'Pre-order',sec1:'Order now',sec2:'Pre-order',colours:'Colours',ask:'Ask us on WhatsApp',promo:'8 m or more of a colour: {p} THB per metre',per:'per metre',lead:'Main images show the lead colourway. The colours you can pre-order are below.',designs:'{n} designs',all:'All',load:'Could not load Liberty. Please try again.',
 ship:'Expected to be ready to ship from around {d}.',shipNote:'This is our best estimate, not a fixed date. Delivery time then depends on the delivery method and your destination.',cardSub:'SS27 · The Invitation · from around {d}',
 gone:'The first lot is fully booked. Demand for these colours and designs is high, and we are quickly arranging more for you.',review:'Review pre-order',your:'Your pre-order',total:'Total',items:'{n} colours',item1:'1 colour',
