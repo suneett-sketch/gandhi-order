@@ -87,7 +87,8 @@ input::placeholder,textarea::placeholder{color:#8a8d8f;font-weight:400}
 @media(min-width:520px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .sw{background:#fff;border-radius:22px;padding:8px 8px 12px;cursor:pointer;border:2px solid transparent}
 .sw.in{border-color:var(--tur)}
-.sw .img{aspect-ratio:4/3;border-radius:16px;background:#e5e5e5 center/cover no-repeat}
+.sw .img{aspect-ratio:4/3;border-radius:16px;background:#e5e5e5;overflow:hidden}
+.sw .img img{display:block;width:100%;height:100%;object-fit:cover}
 .sw .meta{padding:10px 6px 0}
 .sw .nm{font-size:17px;font-weight:600;line-height:1.25}
 .sw .cd{font-size:14px;color:var(--soft);margin:3px 0 6px}
