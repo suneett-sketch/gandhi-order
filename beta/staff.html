@@ -111,14 +111,16 @@ function line(l,pre){
 const p=String(l).split('|').map(s=>s.trim()); if(p.length<4) return esc(l);
 const shop=+p[1]||0, inn=+p[2]||0, bits=[];
 if(pre) bits.push('<span class="th">จอง</span> pre-order <b>'+fmt(inn)+' m</b>');
+else if(pre===null) bits.push('<span class="th">จองกรุ๊ป</span> reserved <b>'+fmt(inn)+' m</b>');
 else{ if(shop) bits.push('<span class="th">จากร้าน</span> shop <b>'+fmt(shop)+' m</b>'); if(inn) bits.push('<span class="th">สั่งเข้า</span> order-in <b>'+fmt(inn)+' m</b>'); }
 return '<b>'+esc(p[0].replace(/^LIB-/,''))+'</b><br>'+bits.join(' · ')+' <span class="sub">@ '+fmt(p[3])+'</span>';
 }
 function card(o){
-const pre=isPre(o), x=cancelled(o), wa=String(o.handle||o.phone).replace(/\D/g,'');
+const pre=isPre(o), grp=String(o.no).indexOf('GRP-')===0, go=grp&&/confirmed/i.test(o.status), x=cancelled(o), wa=String(o.handle||o.phone).replace(/\D/g,'');
 const waNum=wa.length>=11?wa:(wa.length===9||wa.length===10?'66'+wa.replace(/^0/,''):wa);
 const pills=[];
 if(x) pills.push('<span class="pill x">Cancelled</span>');
+if(grp) pills.push(go?'<span class="pill ok"><span class="th">กรุ๊ปออเดอร์ ยืนยันแล้ว</span> · Group order confirmed</span>':'<span class="pill pre"><span class="th">กรุ๊ปออเดอร์ รอรวม</span> · Group order, waiting</span>');
 if(pre) pills.push('<span class="pill pre"><span class="th">พรีออเดอร์</span> · Pre-order</span>');
 if(o.known==='No'&&!o.ticks.approved) pills.push('<span class="pill new"><span class="th">ลูกค้าใหม่ ตรวจสอบก่อน</span> · New customer, check first</span>');
 if(o.ticks.dispatched) pills.push('<span class="pill ok"><span class="th">จัดส่งแล้ว</span> · Dispatched</span>'); else if(o.ticks.paid) pills.push('<span class="pill ok"><span class="th">ชำระแล้ว</span> · Paid</span>');
@@ -128,9 +130,11 @@ return '<div class="card'+(o.ticks.dispatched||x?' done':'')+'" data-no="'+esc(o
 +'<div class="top"><span class="no">'+esc(o.no)+'</span><span class="date">'+esc(new Date(o.created).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+'</span></div>'
 +'<div>'+pills.join('')+'</div>'
 +(more&&!x?'<div class="alert"><span class="th">ล็อตแรกจองเต็มแล้ว ต้องสั่งผ้าเพิ่มจากซัพพลายเออร์</span><br>First lot fully booked. Order more from the supplier: '+esc(more[1])+'</div>':'')
++(go&&!o.ticks.paid&&!x?'<div class="alert"><span class="th">สีนี้ครบแล้ว ขอมัดจำ 20% = '+fmt(o.total*0.2)+' บาท แล้วสั่งผ้าทั้งม้วน</span><br>This colour reached its target. Ask for the 20% deposit ('+fmt(o.total*0.2)+' THB), then order the roll.</div>':'')
++(grp&&!go&&!x?'<div class="del sub"><span class="th">ยังไม่ต้องทำอะไร รอลูกค้าท่านอื่นจองสีนี้</span> · Nothing to do yet; waiting for more reservations of this colour.</div>':'')
 +'<div class="who">'+esc(o.name||'-')+'</div>'
 +'<div class="sub">'+esc(o.via||'')+' · <a href="https://wa.me/'+esc(waNum)+'" target="_blank" rel="noopener">'+esc(o.handle||o.phone)+'</a>'+(o.lang?' · '+esc(String(o.lang).toUpperCase()):'')+'</div>'
-+'<ul class="lines">'+o.lines.map(l=>'<li>'+line(l,pre)+'</li>').join('')+'</ul>'
++'<ul class="lines">'+o.lines.map(l=>'<li>'+line(l,grp?null:pre)+'</li>').join('')+'</ul>'
 +'<div class="tot"><span><span class="th">รวม</span> · Total</span><b>'+fmt(o.total)+' THB</b></div>'
 +'<div class="del"><span class="th">จัดส่ง</span> · Delivery: '+esc(pre?(o.delNote||'Pre-order'):(o.delMethod||''))+(!pre&&o.delNote?'<br><span class="sub">'+esc(o.delNote)+'</span>':'')+'</div>'
 +(o.payLink==='Yes'&&!o.ticks.link&&!x?'<div class="del"><span class="th">ลูกค้าขอลิงก์ชำระเงิน 2C2P</span> · <span class="en">Wants a 2C2P payment link</span></div>':'')
